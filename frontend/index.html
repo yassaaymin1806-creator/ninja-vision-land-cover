@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111412">
+  <title>SHINOBI — Land intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <div class="topbar-meta">
+        <span>SHINOBI / SATELLITE LAND-COVER ANALYSIS</span>
+        <span class="model-state is-connected"><i class="state-dot" aria-hidden="true"></i> MODEL CONNECTED · AWS SAGEMAKER</span>
+      </div>
+      <button class="tech-toggle" id="tech-toggle" type="button" aria-expanded="false" aria-controls="tech-panel">
+        Technical metrics
+      </button>
+    </header>
+
+    <!-- Technical Evaluation Drawer (Hidden by default) -->
+    <section class="card tech-card" id="tech-panel" aria-labelledby="tech-title" hidden>
+      <div class="card-heading">
+        <div>
+          <h2 class="section-label" id="tech-title">Model evaluation & diagnostics</h2>
+          <p class="results-description">Evaluated on 4,050 unseen EuroSAT RGB test tiles · ResNet-18 (PyTorch) deployed on AWS SageMaker Serverless.</p>
+        </div>
+        <span class="step-label">TECHNICAL VIEW</span>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span class="metric-label">Test Accuracy</span>
+          <strong class="metric-value">94.42%</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Weighted Precision</span>
+          <strong class="metric-value">94.97%</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Weighted Recall</span>
+          <strong class="metric-value">94.42%</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Weighted F1-Score</span>
+          <strong class="metric-value">94.37%</strong>
+        </div>
+      </div>
+
+      <div class="tech-matrix-wrap">
+        <h3 class="results-panel-title">Confusion Matrix (10 EuroSAT Classes)</h3>
+        <div class="matrix-frame">
+          <img src="confusion_matrix.png" alt="Confusion Matrix for EuroSAT ResNet-18 test set" onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
+          <p class="matrix-fallback" hidden>Place <code>confusion_matrix.png</code> in the same folder as <code>index.html</code> to display the matrix.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">影 · Satellite imagery · Land cover</p>
+        <h1 id="page-title">Enter the shadows,<br><span>read the earth.</span></h1>
+      </div>
+      <p class="hero-copy">Turn a satellite image into a clearer view of the world below. Drop in a tile to run real-time land-cover classification.</p>
+    </section>
+
+    <section class="workspace" aria-label="Land cover image workspace">
+      <article class="card upload-card">
+        <div class="card-heading">
+          <h2 class="section-label">01 / Add a satellite tile</h2>
+          <span class="step-label">IMAGE INPUT</span>
+        </div>
+        <div class="dropzone" id="dropzone">
+          <input class="visually-hidden" id="image-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+          <button class="drop-content" id="choose-image" type="button" aria-describedby="drop-hint">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <p class="drop-title"><span>Choose an image</span> or drop it here</p>
+            <p class="drop-hint" id="drop-hint">JPG, PNG or WEBP · A square satellite tile works best</p>
+          </button>
+          <div class="file-preview" id="file-preview" aria-hidden="true" tabindex="-1" hidden>
+            <img id="preview-image" alt="Preview of selected satellite image">
+            <span class="file-name" id="file-name"></span>
+          </div>
+        </div>
+        <div class="upload-footer" id="upload-footer" hidden>
+          <p class="format-note" id="upload-status" aria-live="polite"></p>
+          <div class="file-actions" id="file-actions" hidden>
+            <button class="primary-button" id="classify-button" type="button">Classify tile</button>
+            <button class="secondary-button" id="replace-button" type="button">Replace</button>
+            <button class="text-button" id="remove-button" type="button">Remove</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="card classes-card" aria-labelledby="classes-title">
+        <div class="card-heading">
+          <h2 class="section-label" id="classes-title">Supported land-cover classes</h2>
+          <span class="class-count" aria-label="10 classes">10</span>
+        </div>
+        <ul class="class-list">
+          <li class="class-item" data-class="AnnualCrop"><i class="class-swatch" style="--swatch:#c3d84f"></i><span>Annual crop</span></li>
+          <li class="class-item" data-class="Forest"><i class="class-swatch" style="--swatch:#39865b"></i><span>Forest</span></li>
+          <li class="class-item" data-class="HerbaceousVegetation"><i class="class-swatch" style="--swatch:#8eaf62"></i><span>Herbaceous vegetation</span></li>
+          <li class="class-item" data-class="Highway"><i class="class-swatch" style="--swatch:#8d9290"></i><span>Highway</span></li>
+          <li class="class-item" data-class="Industrial"><i class="class-swatch" style="--swatch:#ce8952"></i><span>Industrial</span></li>
+          <li class="class-item" data-class="Pasture"><i class="class-swatch" style="--swatch:#d9bc70"></i><span>Pasture</span></li>
+          <li class="class-item" data-class="PermanentCrop"><i class="class-swatch" style="--swatch:#a682b8"></i><span>Permanent crop</span></li>
+          <li class="class-item" data-class="Residential"><i class="class-swatch" style="--swatch:#d77f79"></i><span>Residential</span></li>
+          <li class="class-item" data-class="River"><i class="class-swatch" style="--swatch:#5a9bb2"></i><span>River</span></li>
+          <li class="class-item" data-class="SeaLake"><i class="class-swatch" style="--swatch:#3979a6"></i><span>Sea / lake</span></li>
+        </ul>
+        <p class="class-footer">A reference palette for the 10 EuroSAT categories supported by the model.</p>
+      </aside>
+    </section>
+
+    <section class="card results-card" id="classification-results" aria-labelledby="results-title" hidden>
+      <div class="results-heading">
+        <div>
+          <h2 class="section-label" id="results-title">Classification results</h2>
+          <p class="results-description" id="results-description">Real-time inference from AWS SageMaker Serverless Endpoint.</p>
+        </div>
+        <span class="step-label">MODEL OUTPUT</span>
+      </div>
+      <div class="results-layout" id="classification-results-content" aria-live="polite">
+        <article class="results-panel">
+          <h3 class="results-panel-title">Classified image</h3>
+          <div class="results-image-placeholder" id="classified-image-container">
+            <img id="result-image" alt="Classified satellite tile" hidden>
+            <span id="result-badge" class="result-badge" hidden></span>
+          </div>
+        </article>
+        <article class="results-panel">
+          <h3 class="results-panel-title">Top 3 predicted classes</h3>
+          <ol class="prediction-list" id="prediction-list"></ol>
+        </article>
+      </div>
+    </section>
+
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
