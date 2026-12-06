@@ -72,3 +72,36 @@ Input Sentinel-2 RGB Patch (3 × 64 × 64)
           └── Global Average Pooling (512-d Feature Vector)
                 └── Fully Connected Layer: Linear(512 → 10)
                       └── Softmax Probability Distribution (Top-3 Predictions)
+
+
+
+## Evaluation Results & Error Analysis
+
+Evaluated on the strictly held-out **Test Set (4,050 unseen Sentinel-2 patches)**:
+
+| Metric | Score |
+| :--- | :--- |
+| **Overall Test Accuracy** | **94.42%** |
+| **Weighted Precision** | **94.97%** |
+| **Weighted Recall** | **94.42%** |
+| **Weighted F1-Score** | **94.37%** |
+
+**Key Error Analysis Insights (Confusion Matrix):**
+- High separability is achieved across distinct structural and spectral classes such as `SeaLake`, `Forest`, `Residential`, and `Industrial`.
+- Minor inter-class confusion occurs primarily between **`HerbaceousVegetation`** and **`PermanentCrop`**, which is an expected physical phenomenon in 3-band RGB imagery due to overlapping chlorophyll reflectance profiles in the absence of Near-Infrared (NIR / B08) bands.
+
+---
+
+## AWS Serverless Architecture
+
+The entire inference and hosting pipeline is built on **AWS Serverless** services for high availability, HTTPS security, and zero idle compute cost:
+
+```text
+[User Browser]
+      │
+      ├──► (1) GET Static Web App ──► [Amazon CloudFront CDN] ──► [Amazon S3 Web Bucket]
+      │
+      ├──► (2) Client-Side Validation (HTML5 Canvas Guardrails)
+      │
+      └──► (3) POST Base64 Image ───► [AWS Lambda Function URL] ──► [Amazon SageMaker Serverless Endpoint]
+                                                                            └──► (ResNet-18 PyTorch Inference)
