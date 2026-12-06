@@ -10,98 +10,57 @@ An end-to-end deep transfer learning and serverless cloud pipeline that classifi
 
 ---
 
-## Table of Contents
-- [Project Overview](#project-overview)
-- [Dataset & Exploratory Data Analysis](#dataset--exploratory-data-analysis)
-- [Model Architecture & Training](#model-architecture--training)
-- [Evaluation Results & Error Analysis](#evaluation-results--error-analysis)
-- [AWS Serverless Architecture](#aws-serverless-architecture)
-- [Client-Side Input Guardrails](#client-side-input-guardrails)
-- [Repository Structure](#repository-structure)
-- [Setup & Running Locally](#setup--running-locally)
-- [Team & Contributions](#team--contributions)
-
----
-
 ## Project Overview
 
 Accurate land-cover monitoring traditionally requires specialized GIS desktop software (e.g., QGIS) and manual inspection of satellite imagery. **NINJA Vision (SHINOBI)** automates this workflow using computer vision and serverless cloud infrastructure.
 
 A **ResNet-18** convolutional neural network pretrained on ImageNet was fine-tuned using **PyTorch** on **Amazon SageMaker** to classify $64 \times 64$ Sentinel-2 RGB satellite tiles into **10 land-cover classes** with **94.42% test accuracy**. The trained model is hosted on an **AWS SageMaker Serverless Inference Endpoint**, connected via an **AWS Lambda Function URL** backend to a custom interactive web interface distributed globally through **Amazon S3** and **Amazon CloudFront**.
 
-**Target Use Cases in Egypt:**
-- Urban expansion and residential growth monitoring.
-- Agricultural land auditing and crop-type distinction.
-- Water resource and Nile River / coastal boundary monitoring.
-- Environmental and vegetation cover assessment.
-
 ---
 
-## Dataset & Exploratory Data Analysis
+## Dataset & Model Performance
 
-**EuroSAT RGB** — a benchmark remote sensing dataset derived from **Sentinel-2A** satellite imagery across visible spectral bands (**B04 Red, B03 Green, B02 Blue**) at a **10 m/pixel** spatial resolution.
+* **Dataset:** EuroSAT RGB (27,000 Sentinel-2A patches, $64 \times 64$ px, $10\text{m/px}$ resolution, 10 classes).
+* **Data Split:** Stratified 70% Train (18,900) / 15% Validation (4,050) / 15% Unseen Test (4,050).
+* **Architecture:** ResNet-18 (PyTorch Transfer Learning).
 
-| Property | Value |
+| Metric | Test Score |
 | :--- | :--- |
-| **Total Images** | 27,000 |
-| **Classes** | 10 Land-Cover Categories |
-| **Image Resolution** | $64 \times 64$ pixels (Native $10\text{m/px}$ resolution) |
-| **Color Mode** | RGB (Bands B04, B03, B02) |
-| **Class Balance** | 2,000 – 3,000 images per class |
-| **Corrupted Images** | 0 |
-
-**10 Land-Cover Classes:**  
-`AnnualCrop`, `Forest`, `HerbaceousVegetation`, `Highway`, `Industrial`, `Pasture`, `PermanentCrop`, `Residential`, `River`, `SeaLake`
-
-**Dataset Splitting & Preprocessing:**
-- **Stratified Split:** 70% Training (**18,900** images) / 15% Validation (**4,050** images) / 15% Unseen Test Set (**4,050** images), preserving exact class proportions across all splits.
-- **Native Resolution Preservation:** Maintained $64 \times 64$ dimensions without upsampling to prevent interpolation artifacts and preserve crisp spatial boundaries.
-- **Standardization & Augmentation:** Applied channel-wise ImageNet normalization (`mean=[0.485, 0.456, 0.406]`, `std=[0.229, 0.224, 0.225]`) along with random horizontal/vertical flips and rotations during training.
-
----
-
-## Model Architecture & Training
-
-- **Framework:** PyTorch & Torchvision
-- **Backbone:** **ResNet-18** (Pretrained on ImageNet-1K)
-- **Training Environment:** Amazon SageMaker (JupyterLab Space)
-
-```text
-Input Sentinel-2 RGB Patch (3 × 64 × 64)
-    └── ResNet-18 Convolutional Backbone (Pretrained Residual Blocks)
-          └── Global Average Pooling (512-d Feature Vector)
-                └── Fully Connected Layer: Linear(512 → 10)
-                      └── Softmax Probability Distribution (Top-3 Predictions)
-
-
-
-## Evaluation Results & Error Analysis
-
-Evaluated on the strictly held-out **Test Set (4,050 unseen Sentinel-2 patches)**:
-
-| Metric | Score |
-| :--- | :--- |
-| **Overall Test Accuracy** | **94.42%** |
+| **Overall Accuracy** | **94.42%** |
 | **Weighted Precision** | **94.97%** |
 | **Weighted Recall** | **94.42%** |
 | **Weighted F1-Score** | **94.37%** |
 
-**Key Error Analysis Insights (Confusion Matrix):**
-- High separability is achieved across distinct structural and spectral classes such as `SeaLake`, `Forest`, `Residential`, and `Industrial`.
-- Minor inter-class confusion occurs primarily between **`HerbaceousVegetation`** and **`PermanentCrop`**, which is an expected physical phenomenon in 3-band RGB imagery due to overlapping chlorophyll reflectance profiles in the absence of Near-Infrared (NIR / B08) bands.
+---
+
+## AWS Serverless Architecture & Guardrails
+
+* **Frontend Hosting:** Amazon S3 + Amazon CloudFront CDN (HTTPS).
+* **Backend API:** AWS Lambda (Function URL) + IAM Roles.
+* **ML Inference:** AWS SageMaker Serverless Endpoint (`ResNet-18`).
+* **Input Guardrails:** HTML5 Canvas validation (`isLikelySatelliteTile`) + 45% confidence threshold to reject non-satellite images.
 
 ---
 
-## AWS Serverless Architecture
+## Repository Structure
 
-The entire inference and hosting pipeline is built on **AWS Serverless** services for high availability, HTTPS security, and zero idle compute cost:
+* `README.md` — Project documentation & results
+* `notebooks/` — EuroSAT EDA & data splitting scripts
+* `model/` — PyTorch training, evaluation, and SageMaker inference scripts
+* `aws_backend/` — AWS Lambda proxy function
+* `frontend/` — SHINOBI web app (`HTML/CSS/JS`) & Confusion Matrix
+* `docs/` — Final report and presentation slides
 
-```text
-[User Browser]
-      │
-      ├──► (1) GET Static Web App ──► [Amazon CloudFront CDN] ──► [Amazon S3 Web Bucket]
-      │
-      ├──► (2) Client-Side Validation (HTML5 Canvas Guardrails)
-      │
-      └──► (3) POST Base64 Image ───► [AWS Lambda Function URL] ──► [Amazon SageMaker Serverless Endpoint]
-                                                                            └──► (ResNet-18 PyTorch Inference)
+---
+
+## Team & Contributions
+
+| Member | Role & Focus Area | Key Contributions |
+| :--- | :--- | :--- |
+| **Yassa Ayman Walaan** | **Cloud Backend & System Integration** | Configured **AWS IAM** roles, deployed **AWS Lambda Function URL** with CORS, and integrated the cloud pipeline. |
+| **Ahmed Mohamed Abdelrazik** | **Data Engineering & EDA** | Prepared the 27,000-image **EuroSAT** dataset, implemented stratified `70/15/15` split, and generated EDA charts. |
+| **Mohamed Ehab** | **Deep Learning & Training** | Built the **ResNet-18** transfer learning model in PyTorch on **Amazon SageMaker** and tuned hyperparameters. |
+| **Omar Emad** | **Evaluation & Deployment** | Evaluated test metrics (**94.42% accuracy**), analyzed Confusion Matrix, and deployed **SageMaker Serverless Endpoint**. |
+| **Salah Hamed** | **Frontend, Guardrails & CDN** | Developed **SHINOBI** web UI, built **HTML5 Canvas** image validation, and deployed on **S3 + CloudFront**. |
+
+**Supervisor:** Eng. Randa · **Program:** DEPI — AWS Machine Learning Engineering Track
