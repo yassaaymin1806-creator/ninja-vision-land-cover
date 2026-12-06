@@ -57,7 +57,7 @@ A **ResNet-18** convolutional neural network pretrained on ImageNet was fine-tun
 
 | Member | Role & Focus Area | Key Contributions |
 | :--- | :--- | :--- |
-| **Yassa Ayman Walaan** | **Cloud Backend & System Integration** | Configured **AWS IAM** roles, deployed **AWS Lambda Function URL** with CORS, and integrated the cloud pipeline. |
+| **Yassa Ayman Walaan** | **Team Leader · Cloud Backend & Integration** | Led project planning and delivery, configured **AWS IAM** roles, deployed **AWS Lambda Function URL** with CORS, and integrated the end-to-end cloud pipeline. |
 | **Ahmed Mohamed Abdelrazik** | **Data Engineering & EDA** | Prepared the 27,000-image **EuroSAT** dataset, implemented stratified `70/15/15` split, and generated EDA charts. |
 | **Mohamed Ehab** | **Deep Learning & Training** | Built the **ResNet-18** transfer learning model in PyTorch on **Amazon SageMaker** and tuned hyperparameters. |
 | **Omar Emad** | **Evaluation & Deployment** | Evaluated test metrics (**94.42% accuracy**), analyzed Confusion Matrix, and deployed **SageMaker Serverless Endpoint**. |
